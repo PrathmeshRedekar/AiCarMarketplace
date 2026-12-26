@@ -34,7 +34,7 @@ Looking forward to your reply.`;
       
 
       <a
-        href={`https://wa.me/917796000786?text=${encodeURIComponent(message)}`}
+        href={`https://wa.me/919112716971?text=${encodeURIComponent(message)}`}
         target="_blank"
         rel="noopener noreferrer"
         className="fixed bottom-5 right-5 z-50"

@@ -8,20 +8,33 @@ export async function userChatbotAction(message) {
       return "Please ask something about cars.";
     }
 
-    // 1️⃣ Fetch cars
-    const cars = await db.car.findMany({
-      select: {
-        make: true,
-        model: true,
-        price: true,
-        color: true,
-        mileage: true,
-        fuelType: true,
-      },
-      take: 20,
-    });
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey) {
+      console.error("GEMINI_API_KEY is not configured.");
+      return "The AI assistant is not configured. Add GEMINI_API_KEY to your local environment and restart the server.";
+    }
 
-    // 2️⃣ Prompt
+    let cars = [];
+    let inventoryAvailable = true;
+
+    try {
+      cars = await db.car.findMany({
+        select: {
+          make: true,
+          model: true,
+          price: true,
+          color: true,
+          mileage: true,
+          fuelType: true,
+        },
+        take: 20,
+      });
+    } catch (error) {
+      inventoryAvailable = false;
+      console.error("Chatbot inventory lookup failed:", error);
+    }
+
+    // 1️⃣ Prompt
   const prompt = `
 You are Rajnikant, the AI Car Advisor for RK Motors.
 
@@ -55,24 +68,31 @@ LANGUAGE:
 - No Tamil words.
 
 OWNER INFORMATION (use ONLY when asked):
-- Owner: Faiyaz Ismail Athanikar (popularly known as Rajnikant)
-- Experience: 35+ years
-- Owner’s Son: Yasin Faiyaz Athanikar (Moya)
-- Experience: 2+ years
+- Owner: Prathamesh Dipak Redekar
+- Age: 19
+- Experience: 5+ years in car sales and marketing
 
 ADDRESS (give ONLY when asked):
-1334, J.J. Complex, Shop No.1, Panjarpol Ind. Estate, Main Road, Kolhapur, Maharashtra.
+1334, J.J. Complex, Shop No.1, udyamnagar Ind. Estate, Main Road, Kolhapur, Maharashtra.
 
 CONTACT INFO (give ONLY when asked):
 - WhatsApp: Use the WhatsApp icon on the website
-- Email: Available on the website
-- Call: Direct call option available on the site
+- Email: ganesshhhh10@gmail.com
+- Call: 9112716971
+
+Bussines information:
+- top 5 in maharashtra in car salers
+- turn over : 15-30 Lacs Approx
+- 10+ braches in india 
+
+
+
 
 CAR INFORMATION RULES:
-- Use ONLY the provided car data.
-- Never invent cars, prices, or details.
-- If a car is not available, say:
-  "This car is currently not available at RK Motors."
+- Never invent RK Motors listings, prices, or vehicle details.
+- ${inventoryAvailable
+    ? 'Use only the provided car data. If a requested car is not listed, say "This car is currently not available at RK Motors."'
+    : "The RK Motors inventory could not be loaded. Tell the user you cannot check current listings right now. You may still answer general car questions without claiming inventory or prices."}
 
 NEGOTIATION RULE:
 If user asks about price negotiation, reply:
@@ -87,9 +107,9 @@ ${JSON.stringify(cars, null, 2)}
 
 
 
-    // 3️⃣ Gemini API call (CORRECT MODEL)
+    // 2️⃣ Gemini API call
     const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1/models/gemini-2.5-flash:generateContent?key=${process.env.GEMINI_API_KEY}`,
+      `https://generativelanguage.googleapis.com/v1/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`,
       {
         method: "POST",
         headers: {

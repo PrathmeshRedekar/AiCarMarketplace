@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { SignedIn, SignedOut, SignInButton, UserButton } from "@clerk/nextjs";
+import { Show, SignInButton, UserButton } from "@clerk/nextjs";
 import { ArrowLeft, Heart, Layout } from "lucide-react";
 import { Button } from "./ui/button";
 
@@ -31,7 +31,7 @@ const HeaderClient = ({ isAdminPage, isAdmin }) => {
               </Button>
             </Link>
           ) : (
-            <SignedIn>
+            <Show when="signed-in">
               <Link href="/saved-cars">
                 <Button size="sm" className="gap-1 text-sm">
                   <Heart size={18} /> <span className="hidden md:block">Saved</span>
@@ -51,18 +51,18 @@ const HeaderClient = ({ isAdminPage, isAdmin }) => {
                   </Button>
                 </Link>
               )}
-            </SignedIn>
+            </Show>
           )}
 
-          <SignedOut>
+          <Show when="signed-out">
             <SignInButton mode="modal">
               <Button size="sm" variant="default" className="text-sm">
                 Login
               </Button>
             </SignInButton>
-          </SignedOut>
+          </Show>
 
-          <SignedIn>
+          <Show when="signed-in">
             <UserButton
               appearance={{
                 elements: {
@@ -70,7 +70,7 @@ const HeaderClient = ({ isAdminPage, isAdmin }) => {
                 }
               }}
             />
-          </SignedIn>
+          </Show>
         </div>
 
       </nav>

@@ -18,14 +18,13 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <ClerkProvider>
-      <html lang="en">
-        <body className={`${inter.className}`}>
+    <html lang="en">
+      <body className={`${inter.className}`}><ClerkProvider>
           <Header />
 
           <main className="min-h-screen"> {children} </main>
           <Toaster richColors />
-          
+
           <footer className="bg-zinc-900 text-gray-300 py-8 px-6 md:px-16 border-t border-zinc-800">
               {/* Top Grid */}
              <div className="border-b border-zinc-700 pb-5">
@@ -97,10 +96,9 @@ export default function RootLayout({ children }) {
               </div>
           </footer>
 
-        <WhatsappFloating />
-        <AIChatWidget />
-        </body>
-      </html>
-    </ClerkProvider>
+          <WhatsappFloating />
+          <AIChatWidget />
+        </ClerkProvider></body>
+    </html>
   );
 }

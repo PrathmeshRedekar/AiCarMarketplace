@@ -316,31 +316,11 @@ npm install
 ```
 
 ### 3️⃣ Add Environment Variables
-Create a .env file in the root directory:
+Copy `.env.example` to `.env` in the project root, then replace the placeholders with credentials from your PostgreSQL, Clerk, Gemini, Supabase, and Arcjet projects. Keep `.env` private and do not commit it.
 ```bash
-# MongoDB
-DATABASE_URL=your_mongodb_connection_string
-
-# Clerk Authentication
-NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=your_clerk_key
-CLERK_SECRET_KEY=your_clerk_secret
-
-# Gemini API
-GEMINI_API_KEY=your_gemini_api_key
-
-# Cloudinary
-CLOUD_NAME=your_cloudinary_cloud_name
-CLOUD_API_KEY=your_cloudinary_api_key
-CLOUD_API_SECRET=your_cloudinary_api_secret
-
-# Email (Nodemailer)
-SMTP_USER=your_email
-SMTP_PASS=your_password
-
-# Arcjet Security
-ARCJET_KEY=your_arcjet_key
+Copy-Item .env.example .env
 ```
-#### 👉 Replace all values with your actual credentials.
+`DATABASE_URL` and `DIRECT_URL` must be valid PostgreSQL connection URLs. The Supabase service-role key is secret; never expose it in client-side code.
 
 ### 4️⃣ Run the Application
 ```bash
